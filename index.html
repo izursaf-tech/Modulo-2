@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Promptly - Administrador de Prompts Premium</title>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons (CDN) for modern icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+  <!-- Background Decorative Blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i data-lucide="sparkles"></i>
+        </div>
+        <div class="logo-text">
+          <h1>Promptly</h1>
+          <p>Biblioteca de Prompts</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-icon" title="Cambiar tema">
+          <i data-lucide="sun" class="icon-sun"></i>
+          <i data-lucide="moon" class="icon-moon"></i>
+        </button>
+        <button id="settings-toggle" class="btn-icon" title="Configuración de base de datos">
+          <i data-lucide="database"></i>
+        </button>
+        <button id="btn-new-prompt" class="btn btn-primary">
+          <i data-lucide="plus"></i> Nuevo Prompt
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Toolbar -->
+    <section class="toolbar-section">
+      <div class="search-wrapper">
+        <i data-lucide="search" class="search-icon"></i>
+        <input type="text" id="search-input" placeholder="Buscar por nombre, prompt o ejemplos...">
+      </div>
+
+      <div class="filter-wrapper">
+        <span class="filter-label"><i data-lucide="filter"></i> Categorías:</span>
+        <div class="categories-container" id="categories-list">
+          <!-- Dynamically populated category chips -->
+          <button class="chip active" data-category="all">Todas</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Connection Warning Banner (if running on demo mode) -->
+    <div id="demo-banner" class="banner-info hidden">
+      <div class="banner-content">
+        <i data-lucide="info"></i>
+        <span><strong>Modo Demo Activo:</strong> Los datos se están guardando temporalmente en el navegador. Conecta tu
+          Google Sheets usando el botón de base de datos <i data-lucide="database"
+            style="display:inline-block; width:14px; height:14px; vertical-align:middle;"></i> arriba.</span>
+      </div>
+      <button id="close-demo-banner" class="btn-close-banner">&times;</button>
+    </div>
+
+    <!-- Prompts Section -->
+    <main class="main-content">
+      <!-- Loading indicator -->
+      <div id="loading-spinner" class="loading-container hidden">
+        <div class="spinner"></div>
+        <p>Cargando prompts desde la hoja de cálculo...</p>
+      </div>
+
+      <!-- Prompts Grid -->
+      <div class="prompts-grid" id="prompts-grid">
+        <!-- Dynamically populated cards -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-state-icon">
+          <i data-lucide="folder-open"></i>
+        </div>
+        <h3>No hay prompts guardados</h3>
+        <p>Comienza creando uno nuevo usando el botón "Nuevo Prompt" o verifica la configuración de tu hoja de cálculo.
+        </p>
+        <button id="btn-empty-create" class="btn btn-secondary">Crear mi primer prompt</button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 Promptly SPA &bull; Diseñado para profesionales de la IA</p>
+    </footer>
+  </div>
+
+  <!-- MODAL: Create / Edit Prompt -->
+  <div id="prompt-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Nuevo Prompt</h2>
+        <button class="modal-close" data-close>&times;</button>
+      </div>
+      <form id="prompt-form" class="modal-body">
+        <input type="hidden" id="prompt-id">
+
+        <div class="form-group">
+          <label for="prompt-category">Categoría</label>
+          <div class="input-suggest-wrapper">
+            <input type="text" id="prompt-category" required placeholder="Ej. Redacción, Programación, Marketing..."
+              autocomplete="off">
+            <div id="category-suggestions" class="suggestions-list hidden"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="prompt-name">Nombre del Prompt</label>
+          <input type="text" id="prompt-name" required placeholder="Ej. Depurador de código Python">
+        </div>
+
+        <div class="form-group">
+          <label for="prompt-text">Prompt</label>
+          <textarea id="prompt-text" required placeholder="Escribe las instrucciones detalladas del prompt aquí..."
+            rows="6"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="prompt-examples">Ejemplos (Entradas / Salidas de prueba)</label>
+          <textarea id="prompt-examples"
+            placeholder="Ejemplo de uso:&#10;Entrada: def suma(a,b): return&#10;Salida esperada: ..."
+            rows="4"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-tertiary" data-close>Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Prompt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings -->
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <h2>Configurar Base de Datos (Google Sheets)</h2>
+        <button class="modal-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-instructions">
+          <h3>¿Cómo conectar esta herramienta con tu Google Sheet?</h3>
+          <ol>
+            <li>Crea una hoja de cálculo en tu Google Drive.</li>
+            <li>Ve a <strong>Extensiones &gt; Apps Script</strong>.</li>
+            <li>Copia el código del archivo <code>backend_gas.js</code> y pégalo allí.</li>
+            <li>Guarda e implementa como <strong>Aplicación Web</strong> (Deploy &gt; New Deployment).
+              <ul>
+                <li>Ejecutar como: <strong>Tú</strong></li>
+                <li>Quién tiene acceso: <strong>Cualquiera</strong> (es necesario para llamadas sin autenticar)</li>
+              </ul>
+            </li>
+            <li>Copia la <strong>URL de la Aplicación Web</strong> provista y pégala abajo:</li>
+          </ol>
+        </div>
+
+        <div class="form-group margin-top-lg">
+          <label for="gas-url-input">URL del Web App de Google Apps Script</label>
+          <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+
+        <div class="settings-status-indicator" id="settings-status">
+          <!-- Dynamic connection test status -->
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-test-connection" class="btn btn-secondary">Probar Conexión</button>
+          <button type="button" id="btn-save-settings" class="btn btn-primary">Guardar Configuración</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Delete Confirmation -->
+  <div id="delete-modal" class="modal-overlay">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>Eliminar Prompt</h2>
+        <button class="modal-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>¿Estás seguro de que deseas eliminar el prompt "<strong id="delete-prompt-name"></strong>"? Esta acción no se
+          puede deshacer.</p>
+        <div class="modal-footer margin-top-md">
+          <button type="button" class="btn btn-tertiary" data-close>Cancelar</button>
+          <button type="button" id="btn-confirm-delete" class="btn btn-danger">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- JS Scripts -->
+  <script src="app.js"></script>
+</body>
+
+</html>
